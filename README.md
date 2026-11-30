@@ -2,7 +2,7 @@
 
 《大模型原理与技术》2026 年课程项目，选择 **06-Data-Processing（数据处理及统计）** 方向。
 
-最终目标：上传零售交易 CSV 后，自动清洗数据、计算销售指标、生成图表、完成一项简单统计检验；本地小模型作为轻量 Agent 选择并调用预设分析工具，再根据工具返回的真实结果输出 Markdown 分析报告。项目按九周逐步开发，当前已完成前四周的数据读取、清洗、基础指标、图表和统计检验。
+最终目标：上传零售交易 CSV 后，自动清洗数据、计算销售指标、生成图表、完成一项简单统计检验；本地小模型作为轻量 Agent 选择并调用预设分析工具，再根据工具返回的真实结果输出 Markdown 分析报告。项目按九周逐步开发，当前已完成前五周的数据读取、清洗、基础指标、图表、统计检验和本地模型报告。
 
 ## 已完成内容
 
@@ -12,8 +12,10 @@
 - `src/features.py`：计算每行销售额、交易月份和订单金额。
 - `src/analyze.py`：汇总订单、月份、热门商品和国家销售额。
 - `tests/test_analyze.py`：金额计算与汇总规则的单元测试。
-- `src/charts.py`：输出月度销售额和商品、国家销售额排行榜。
+- `src/charts.py`：输出月度销售额和、国家销售额排行榜。
 - `src/stats.py`：按订单比较英国与非英国的金额分布。
+- `src/report.py`：把前四周结果整理成报告，支持模板模式和本地 Ollama 模型两种方式。
+- `prompts/report.txt`：限制 AI 只能引用已计算数据、不编造数字、不宣称因果的提示词。
 - `data/sample.csv`：自造的小样例，用于检查脚本，不代表真实实验数据。
 - `data/README.md`：真实数据来源和放置方法。
 - `progress/`：各周实现与实际运行记录。
@@ -106,6 +108,30 @@ python -m src.stats --input 'data/raw/Online Retail.xlsx'
 绘图命令生成 `monthly_sales.png`、`top_products.png`、`top_countries.png`，销售额以英镑计。商品与国家排行榜默认各取前 10 名，可用 `--top-n` 调整。全量数据生成的示例图及统计结果见 [第四周周报](progress/week04.md)。`--limit` 可用于调试，例如前 5,000 行只覆盖一个月。
 
 统计命令先按既有规则清洗交易行，再按发票号将每张订单汇总成一个金额。国家缺失或不一致的订单会排除，其余订单按英国和非英国分组。双侧 Mann–Whitney U 检验的零假设是两组订单金额分布相同，输出各组订单数、中位数、U 值、p 值和秩二列相关。结论只描述样本中的分布差异。重复购买的客户会影响订单独立性，且非英国组汇集多个国家。
+
+## 第五周：生成本地 AI 分析报告
+
+`src/report.py` 复用第一至四周的分析代码，把清洗结果、销售指标、图表说明和统计检验结果整理成统一输入，再用两种方式之一生成 Markdown 报告：
+
+| 模式 | 说明 |
+|---|---|
+| `template` | 模板模式，直接根据程序算出的真实数字生成报告，无需模型，永远可用 |
+| `ollama` | 调用本地 Ollama 小模型，仅依据计算结果写报告；模型不可用时自动回退到模板模式 |
+
+模板模式运行（默认，无需任何模型）：
+
+```powershell
+python -m src.report --input data/sample.csv
+python -m src.report --input 'data/raw/Online Retail.xlsx' --output examples/example_report.md
+```
+
+Ollama 模式运行（需先安装并启动 Ollama，例如 `ollama run qwen2.5:3b`）：
+
+```powershell
+python -m src.report --input 'data/raw/Online Retail.xlsx' --mode ollama --model qwen2.5:3b
+```
+
+`--model` 指定 Ollama 模型名，`--ollama-url` 指定服务地址（默认 `http://localhost:11434`）。提示词见 `prompts/report.txt`，它要求模型只能引用 JSON 中已计算的数据、不得编造数字、不得宣称因果。Ollama 未启动或缺少 `requests` 依赖时会打印警告并回退到模板模式。
 
 ## 数据和提交原则
 
