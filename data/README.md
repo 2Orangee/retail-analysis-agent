@@ -40,3 +40,13 @@ python -m src.analyze --input "data/raw/Online Retail.xlsx"
 ```
 
 使用 `--limit` 得到的指标只代表文件前 N 行，不能作为全量分析结论。原始 Excel 位于被 `.gitignore` 排除的 `data/raw/`，不上传仓库。
+
+## 第六周命令
+
+一条命令执行读取、清洗、指标、图表、检验和报告，并把全部结果放入同一个目录：
+
+```powershell
+python -m src.pipeline --input "data/raw/Online Retail.xlsx" --output-dir outputs/week06
+```
+
+`outputs/` 是本机生成结果目录，已被 `.gitignore` 排除。需要提交的代表性报告或图片应在人工核对后复制到 `examples/`。

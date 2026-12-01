@@ -41,7 +41,7 @@ def collect_findings(
     cleaned: pd.DataFrame,
     reasons: dict[str, int],
     summaries: dict[str, pd.DataFrame],
-    stats: dict[str, int | float],
+    stats: dict[str, int | float] | None,
     figure_paths: list[Path],
     source_name: str,
     top_n: int,
@@ -95,7 +95,7 @@ def collect_findings(
             "country": str(top_country["Country"]),
             "sales": round(float(top_country["Sales"]), 2),
         },
-        "stats": {
+        "stats": None if stats is None else {
             "uk_count": int(stats["uk_count"]),
             "non_uk_count": int(stats["non_uk_count"]),
             "uk_median": round(float(stats["uk_median"]), 2),
@@ -116,7 +116,7 @@ def render_template_report(findings: dict[str, Any]) -> str:
     monthly = findings["monthly_sales"]
     products = findings["top_products"]
     countries = findings["top_countries"]
-    stats = findings["stats"]
+    stats = findings.get("stats")
     cleaning = findings["cleaning_reasons"]
 
     lines: list[str] = []
@@ -171,16 +171,20 @@ def render_template_report(findings: dict[str, Any]) -> str:
 
     lines.append("## 三、英国与非英国订单金额比较")
     lines.append("")
-    lines.append("按发票号汇总订单金额，比较英国与非英国两组，采用双侧 Mann–Whitney U 检验（渐近法）。零假设为两组订单金额分布相同。")
-    lines.append("")
-    lines.append("| 分组 | 订单数 | 金额中位数 |")
-    lines.append("|---|---:|---:|")
-    lines.append(f"| 英国 | {stats['uk_count']:,} | £{stats['uk_median']:,.2f} |")
-    lines.append(f"| 非英国 | {stats['non_uk_count']:,} | £{stats['non_uk_median']:,.2f} |")
-    lines.append("")
-    lines.append(f"U = {stats['u_statistic']:,.1f}，p = {stats['p_value']:.6g}，秩二列相关（英国相对非英国）{stats['rank_biserial']:+.4f}。")
-    lines.append("")
-    lines.append("**解读**：结果只描述这批数据中的分布差异，不构成因果结论。同一客户可能重复下单，非英国组也汇集了多个国家。")
+    if stats is None:
+        reason = findings.get("stats_error", "当前数据不足以完成统计检验")
+        lines.append(f"未能完成统计检验：{reason}。其他销售指标和图表不受影响。")
+    else:
+        lines.append("按发票号汇总订单金额，比较英国与非英国两组，采用双侧 Mann–Whitney U 检验（渐近法）。零假设为两组订单金额分布相同。")
+        lines.append("")
+        lines.append("| 分组 | 订单数 | 金额中位数 |")
+        lines.append("|---|---:|---:|")
+        lines.append(f"| 英国 | {stats['uk_count']:,} | £{stats['uk_median']:,.2f} |")
+        lines.append(f"| 非英国 | {stats['non_uk_count']:,} | £{stats['non_uk_median']:,.2f} |")
+        lines.append("")
+        lines.append(f"U = {stats['u_statistic']:,.1f}，p = {stats['p_value']:.6g}，秩二列相关（英国相对非英国）{stats['rank_biserial']:+.4f}。")
+        lines.append("")
+        lines.append("**解读**：结果只描述这批数据中的分布差异，不构成因果结论。同一客户可能重复下单，非英国组也汇集了多个国家。")
     lines.append("")
 
     if findings["figures"]:
@@ -260,10 +264,17 @@ def build_findings(
     cleaned, reasons = clean_data(raw)
     featured = add_sales_features(cleaned)
     summaries = summarize_metrics(featured, top_n)
-    stats = compare_order_values(featured)
+    stats_error = None
+    try:
+        stats = compare_order_values(featured)
+    except ValueError as exc:
+        stats = None
+        stats_error = str(exc)
     figure_paths = save_sales_charts(summaries, output_dir, top_n)
     source_name = Path(input_path).name
     findings = collect_findings(raw, cleaned, reasons, summaries, stats, figure_paths, source_name, top_n)
+    if stats_error is not None:
+        findings["stats_error"] = stats_error
     return findings, figure_paths
 
 

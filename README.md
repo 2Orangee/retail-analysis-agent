@@ -2,7 +2,7 @@
 
 《大模型原理与技术》2026 年课程项目，选择 **06-Data-Processing（数据处理及统计）** 方向。
 
-最终目标：上传零售交易 CSV 后，自动清洗数据、计算销售指标、生成图表、完成一项简单统计检验；本地小模型作为轻量 Agent 选择并调用预设分析工具，再根据工具返回的真实结果输出 Markdown 分析报告。项目按九周逐步开发，当前已完成前五周的数据读取、清洗、基础指标、图表、统计检验和本地模型报告。
+最终目标：上传零售交易 CSV 后，自动清洗数据、计算销售指标、生成图表、完成一项简单统计检验；本地小模型作为轻量 Agent 选择并调用预设分析工具，再根据工具返回的真实结果输出 Markdown 分析报告。项目按九周逐步开发，当前已完成前六周的数据读取、清洗、基础指标、图表、统计检验、报告和一键流水线。
 
 ## 已完成内容
 
@@ -12,9 +12,10 @@
 - `src/features.py`：计算每行销售额、交易月份和订单金额。
 - `src/analyze.py`：汇总订单、月份、热门商品和国家销售额。
 - `tests/test_analyze.py`：金额计算与汇总规则的单元测试。
-- `src/charts.py`：输出月度销售额和、国家销售额排行榜。
+- `src/charts.py`：输出月度销售额、商品销售额和国家销售额图表。
 - `src/stats.py`：按订单比较英国与非英国的金额分布。
 - `src/report.py`：把前四周结果整理成报告，支持模板模式和本地 Ollama 模型两种方式。
+- `src/pipeline.py`：一条命令执行完整分析并保存报告、图表和 CSV/JSON 汇总。
 - `prompts/report.txt`：限制 AI 只能引用已计算数据、不编造数字、不宣称因果的提示词。
 - `data/sample.csv`：自造的小样例，用于检查脚本，不代表真实实验数据。
 - `data/README.md`：真实数据来源和放置方法。
@@ -133,10 +134,54 @@ python -m src.report --input 'data/raw/Online Retail.xlsx' --mode ollama --model
 
 `--model` 指定 Ollama 模型名，`--ollama-url` 指定服务地址（默认 `http://localhost:11434`）。提示词见 `prompts/report.txt`，它要求模型只能引用 JSON 中已计算的数据、不得编造数字、不得宣称因果。Ollama 未启动或缺少 `requests` 依赖时会打印警告并回退到模板模式。
 
+## 第六周：一条命令运行完整流程
+
+模板模式不需要 Ollama，适合作为默认的可复现运行方式：
+
+```powershell
+python -m src.pipeline --input 'data/raw/Online Retail.xlsx' --output-dir outputs/week06
+```
+
+调试时可以限制读取行数；这些结果不能当作全量结论：
+
+```powershell
+python -m src.pipeline --input 'data/raw/Online Retail.xlsx' --output-dir outputs/debug --limit 5000
+```
+
+使用本地模型时增加参数；如果 Ollama 无法连接，流水线会记录错误并自动用模板完成报告：
+
+```powershell
+python -m src.pipeline --input 'data/raw/Online Retail.xlsx' --output-dir outputs/week06 --mode ollama --model qwen2.5:3b
+```
+
+每次运行会在输出目录生成：
+
+```text
+report.md
+manifest.json
+figures/monthly_sales.png
+figures/top_products.png
+figures/top_countries.png
+summaries/cleaning.json
+summaries/monthly_sales.csv
+summaries/top_products.csv
+summaries/country_sales.csv
+summaries/order_totals.csv
+summaries/statistics.json
+```
+
+流水线会明确报告文件不存在、空文件、缺少字段、字段无法解析或清洗后无数据等问题。小数据无法满足统计检验的样本数量时，只跳过统计检验，其他图表、汇总和报告仍会生成。
+
+运行全部测试：
+
+```powershell
+python -m pytest -q
+```
+
 ## 数据和提交原则
 
 真实数据来自 [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail)。下载方法见 [data/README.md](data/README.md)。原始大数据放在 `data/raw/`，该目录被 `.gitignore` 排除，不上传项目仓库。不要把密码、密钥或个人敏感信息提交到公开仓库。
 
 ## 九周路线
 
-第 1 周读取数据 → 第 2 周清洗 → 第 3 周指标 → 第 4 周图表与检验 → 第 5 周本地模型报告 → 第 6 周一键流程 → 第 7 周网页 Demo → 第 8 周评估改进 → 第 9 周最终报告。每周任务会在 `progress/` 中留下记录。
+第 1 周读取数据 → 第 2 周清洗 → 第 3 周指标 → 第 4 周图表与检验 → 第 5 周本地模型报告 → **第 6 周一键流程（已完成）** → 第 7 周网页 Demo → 第 8 周评估改进 → 第 9 周最终报告。每周任务会在 `progress/` 中留下记录。
