@@ -132,7 +132,17 @@ Ollama 模式运行（需先安装并启动 Ollama，例如 `ollama run qwen2.5:
 python -m src.report --input 'data/raw/Online Retail.xlsx' --mode ollama --model qwen2.5:3b
 ```
 
-`--model` 指定 Ollama 模型名，`--ollama-url` 指定服务地址（默认 `http://localhost:11434`）。提示词见 `prompts/report.txt`，它要求模型只能引用 JSON 中已计算的数据、不得编造数字、不得宣称因果。Ollama 未启动或缺少 `requests` 依赖时会打印警告并回退到模板模式。
+`--model` 指定 Ollama 模型名，**必须与本机 `ollama list` 里的名字完全一致**；名字不符时 Ollama 返回 404，程序会打印警告并回退到模板模式。`--ollama-url` 指定服务地址（默认 `http://localhost:11434`）。提示词见 `prompts/report.txt`，它要求模型只能引用 JSON 中已计算的数据、不得编造数字、不得宣称因果。Ollama 未启动或缺少 `requests` 依赖时同样会回退到模板模式。
+
+本机实测（2026-12-01）用的是国内 ModelScope 镜像模型，完整命令为：
+
+```powershell
+python -m src.report --input 'data/raw/Online Retail.xlsx' `
+  --mode ollama --model 'modelscope.cn/Qwen/Qwen2.5-3B-Instruct-GGUF:latest' `
+  --output examples/example_report_ollama.md
+```
+
+AI 报告产物见 `examples/example_report_ollama.md`（模板模式产物为 `examples/example_report.md`），硬件、耗时与数字核对结论记录在 `progress/week05.md`。实测发现小模型抄写大数时千分位分隔易出错，核对报告数字时请对照模板报告。
 
 ## 第六周：一条命令运行完整流程
 
