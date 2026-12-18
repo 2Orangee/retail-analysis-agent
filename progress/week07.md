@@ -13,13 +13,13 @@
 - `python -m pytest -q -p no:cacheprovider`：20 项通过。
 - 真实 UCI Online Retail 全量数据采用模板模式运行：读取 541,909 行，保留 392,692 行；生成报告、图表与汇总，保存在本机 `outputs/week07/`。
 - Streamlit AppTest 加载 `app.py`：没有页面异常，能找到标题及上传控件。
+- 使用本机 Edge 实际打开 Streamlit 网页，上传 `data/sample.csv`，点击「开始分析」；页面显示读取 7 行、保留 4 行、三张图、报告及下载按钮。截图保存为 `examples/demo.png`。
 - 本次环境的 Ollama 服务未启动，因此本周新增加的“模型先选择工具”尚无真实模型实测记录；已有单元测试覆盖工具白名单与工具结果交接。此前第五周的 Ollama 原始报告是增加工具调用前的输出。
 
 ## 需要本人在笔记本完成
 
-1. 在项目目录运行 `python -m streamlit run app.py`，打开本地网页，上传 `data/sample.csv` 和真实数据，检查图表及报告显示。
-2. 截取真实网页和结果画面，保存为 `examples/demo.png`。当前仓库不放模拟截图。
-3. 启动 Ollama，按 README 中的完整模型名选 Ollama 模式，检查页面列出的工具名及报告；记录成功或错误信息，供第八周评估。
+1. 在本人笔记本上启动 Ollama，按 README 中的完整模型名选 Ollama 模式，检查页面列出的工具名及报告；记录成功或错误信息，供第八周评估。
+2. 如需验证真实数据的网页操作，可上传本机 `data/raw/Online Retail.xlsx`；本次已完成该数据的命令行全量分析。
 
 ## 下一周
 
