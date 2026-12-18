@@ -297,8 +297,9 @@ def main() -> None:
 
     if args.mode == "ollama":
         try:
-            report = generate_with_ollama(findings, args.model, args.ollama_url)
-            mode_note = f"Ollama 模型 `{args.model}`"
+            from .agent import run_agent
+            report, selected = run_agent(findings, args.model, args.ollama_url)
+            mode_note = f"Ollama 模型 `{args.model}`；选择工具：{', '.join(selected)}"
         except RuntimeError as exc:
             print(f"警告：{exc}", file=sys.stderr)
             print("已回退到模板模式生成报告。", file=sys.stderr)

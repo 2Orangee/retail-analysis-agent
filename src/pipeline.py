@@ -16,11 +16,12 @@ from typing import Any
 import pandas as pd
 
 from .analyze import summarize_metrics
+from .agent import run_agent
 from .charts import save_sales_charts
 from .clean import clean_data
 from .features import add_sales_features
 from .load_data import load_data
-from .report import collect_findings, generate_with_ollama, render_template_report
+from .report import collect_findings, render_template_report
 from .stats import compare_order_values
 
 REQUIRED_INPUT_COLUMNS = {
@@ -86,9 +87,10 @@ def run_pipeline(
 
     report_mode = "template"
     model_error = None
+    selected_tools: list[str] = []
     if mode == "ollama":
         try:
-            report = generate_with_ollama(findings, model, ollama_url)
+            report, selected_tools = run_agent(findings, model, ollama_url)
             report_mode = f"ollama:{model}"
         except RuntimeError as exc:
             model_error = str(exc)
@@ -115,6 +117,7 @@ def run_pipeline(
         "rows_kept": len(cleaned),
         "report_mode": report_mode,
         "model_error": model_error,
+        "selected_tools": selected_tools,
         "stats_error": stats_error,
         "report": str(report_path),
         "figures": [str(path) for path in figure_paths],

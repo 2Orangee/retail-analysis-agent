@@ -53,7 +53,7 @@ def test_pipeline_ollama_failure_falls_back_to_template(tmp_path, monkeypatch):
     def fail(*args, **kwargs):
         raise RuntimeError("测试中的 Ollama 不可用")
 
-    monkeypatch.setattr("src.pipeline.generate_with_ollama", fail)
+    monkeypatch.setattr("src.pipeline.run_agent", fail)
     result = run_pipeline(sample, tmp_path / "run", mode="ollama")
 
     assert result["report_mode"] == "template-fallback"

@@ -194,4 +194,17 @@ python -m pytest -q
 
 ## 九周路线
 
-第 1 周读取数据 → 第 2 周清洗 → 第 3 周指标 → 第 4 周图表与检验 → 第 5 周本地模型报告 → **第 6 周一键流程（已完成）** → 第 7 周网页 Demo → 第 8 周评估改进 → 第 9 周最终报告。每周任务会在 `progress/` 中留下记录。
+第 1 周读取数据 → 第 2 周清洗 → 第 3 周指标 → 第 4 周图表与检验 → 第 5 周本地模型报告及工具选择 → 第 6 周一键流程 → **第 7 周网页 Demo** → 第 8 周评估改进 → 第 9 周最终报告。每周任务会在 `progress/` 中留下记录。
+
+## 第七周：网页 Demo 与模型工具选择
+
+在项目目录安装依赖后运行：
+
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+浏览器打开 Streamlit 显示的本地地址，上传 `.csv` 或 `.xlsx`，选择固定模板或本地 Ollama 模型，再点击「开始分析」。网页会调用与命令行相同的 `run_pipeline`，显示三张图和报告，并提供 Markdown 下载。原始上传文件和中间输出只放在临时目录；页面保留本次报告和图表供查看和下载。
+
+Ollama 模式现在先让模型从 `monthly_trend`、`top_products`、`country_sales`、`order_comparison` 中选 1–2 个工具。程序只执行白名单中的预设查询，记录 `selected_tools`，再把计算结果交给模型写报告。模型调用失败或选择结果无效时回退固定模板。旧版原始模型报告仍保留在 `examples/example_report_ollama.md`，它是在增加工具选择之前生成的。
