@@ -36,6 +36,16 @@ PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "report.txt"
 # --------------------------------------------------------------------------- #
 # Collect the real results into a plain, model-friendly dictionary.
 # --------------------------------------------------------------------------- #
+def _money(value: float) -> str:
+    """Format an amount with thousands separators and two decimals."""
+    return f"{value:,.2f}"
+
+
+def _int(value: int) -> str:
+    """Format an integer with thousands separators."""
+    return f"{value:,}"
+
+
 def collect_findings(
     frame: pd.DataFrame,
     cleaned: pd.DataFrame,
@@ -50,59 +60,91 @@ def collect_findings(
 
     The returned dict contains only numbers that the program actually produced;
     nothing here is estimated or invented.
+
+    Each amount/count also carries a ``*_fmt`` sibling with the thousands
+    separators already applied.  A small model can copy those strings verbatim
+    instead of re-inserting commas by itself (the source of Week 5's mis-placed
+    separators), and the prompt instructs it to do exactly that.
     """
     monthly = summaries["monthly"]
     products = summaries["products"]
     countries = summaries["countries"]
 
     peak_month = monthly.sort_values("Sales", ascending=False).iloc[0]
-    top_product = products.iloc[0]
     top_country = countries.iloc[0]
 
     return {
         "source_name": source_name,
         "rows_read": int(len(frame)),
+        "rows_read_fmt": _int(len(frame)),
         "rows_kept": int(reasons.get("total_kept", 0)),
+        "rows_kept_fmt": _int(int(reasons.get("total_kept", 0))),
         "rows_removed": int(reasons.get("total_removed", 0)),
+        "rows_removed_fmt": _int(int(reasons.get("total_removed", 0))),
         "cleaning_reasons": {
             desc: int(reasons.get(key, 0)) for key, desc in RULE_DESCRIPTIONS.items()
         },
+        "cleaning_reasons_fmt": {
+            desc: _int(int(reasons.get(key, 0))) for key, desc in RULE_DESCRIPTIONS.items()
+        },
         "order_count": int(len(summaries["orders"])),
+        "order_count_fmt": _int(int(len(summaries["orders"]))),
         "month_count": int(len(monthly)),
+        "month_count_fmt": _int(int(len(monthly))),
         "total_sales": float(monthly["Sales"].sum()),
+        "total_sales_fmt": _money(float(monthly["Sales"].sum())),
         "monthly_sales": [
-            {"month": str(row["InvoiceMonth"]), "sales": round(float(row["Sales"]), 2)}
+            {
+                "month": str(row["InvoiceMonth"]),
+                "sales": round(float(row["Sales"]), 2),
+                "sales_fmt": _money(float(row["Sales"])),
+            }
             for _, row in monthly.iterrows()
         ],
         "peak_month": {
             "month": str(peak_month["InvoiceMonth"]),
             "sales": round(float(peak_month["Sales"]), 2),
+            "sales_fmt": _money(float(peak_month["Sales"])),
         },
         "top_products": [
             {
                 "stock_code": str(row["StockCode"]),
                 "description": str(row["Description"]),
                 "quantity": int(row["Quantity"]),
+                "quantity_fmt": _int(int(row["Quantity"])),
                 "sales": round(float(row["Sales"]), 2),
+                "sales_fmt": _money(float(row["Sales"])),
             }
             for _, row in products.iterrows()
         ],
         "top_countries": [
-            {"country": str(row["Country"]), "sales": round(float(row["Sales"]), 2)}
+            {
+                "country": str(row["Country"]),
+                "sales": round(float(row["Sales"]), 2),
+                "sales_fmt": _money(float(row["Sales"])),
+            }
             for _, row in countries.head(top_n).iterrows()
         ],
         "top_country": {
             "country": str(top_country["Country"]),
             "sales": round(float(top_country["Sales"]), 2),
+            "sales_fmt": _money(float(top_country["Sales"])),
         },
         "stats": None if stats is None else {
             "uk_count": int(stats["uk_count"]),
+            "uk_count_fmt": _int(int(stats["uk_count"])),
             "non_uk_count": int(stats["non_uk_count"]),
+            "non_uk_count_fmt": _int(int(stats["non_uk_count"])),
             "uk_median": round(float(stats["uk_median"]), 2),
+            "uk_median_fmt": _money(float(stats["uk_median"])),
             "non_uk_median": round(float(stats["non_uk_median"]), 2),
+            "non_uk_median_fmt": _money(float(stats["non_uk_median"])),
             "u_statistic": round(float(stats["u_statistic"]), 1),
+            "u_statistic_fmt": f"{float(stats['u_statistic']):,.1f}",
             "p_value": float(stats["p_value"]),
+            "p_value_fmt": f"{float(stats['p_value']):.6g}",
             "rank_biserial": round(float(stats["rank_biserial"]), 4),
+            "rank_biserial_fmt": f"{float(stats['rank_biserial']):+.4f}",
         },
         "figures": [str(path) for path in figure_paths],
     }
@@ -111,8 +153,13 @@ def collect_findings(
 # --------------------------------------------------------------------------- #
 # Template backend: deterministic, no model required.
 # --------------------------------------------------------------------------- #
-def render_template_report(findings: dict[str, Any]) -> str:
-    """Render a complete Markdown report purely from the computed findings."""
+def render_template_report(findings: dict[str, Any], *, omit_stats: bool = False) -> str:
+    """Render a complete Markdown report purely from the computed findings.
+
+    ``omit_stats`` is used by the Week 8 comparison experiment: when ``True``
+    the statistical-test section is left out entirely (with a short note), so
+    one can observe how the report's usefulness changes without that part.
+    """
     monthly = findings["monthly_sales"]
     products = findings["top_products"]
     countries = findings["top_countries"]
@@ -171,7 +218,9 @@ def render_template_report(findings: dict[str, Any]) -> str:
 
     lines.append("## 三、英国与非英国订单金额比较")
     lines.append("")
-    if stats is None:
+    if omit_stats:
+        lines.append("> 本报告按对比实验要求省略了统计检验部分，仅保留描述性销售指标，用于观察缺少检验说明时报告的信息完整度变化。")
+    elif stats is None:
         reason = findings.get("stats_error", "当前数据不足以完成统计检验")
         lines.append(f"未能完成统计检验：{reason}。其他销售指标和图表不受影响。")
     else:
@@ -288,6 +337,7 @@ def main() -> None:
     parser.add_argument("--top-n", type=int, default=10, help="商品和国家排行数量")
     parser.add_argument("--figures-dir", default="outputs/week05", help="图表输出目录")
     parser.add_argument("--limit", type=int, default=None, help="只处理前 N 行；默认全部")
+    parser.add_argument("--omit-stats", action="store_true", help="第八周对比实验：省略统计检验部分")
     args = parser.parse_args()
 
     try:
@@ -303,11 +353,11 @@ def main() -> None:
         except RuntimeError as exc:
             print(f"警告：{exc}", file=sys.stderr)
             print("已回退到模板模式生成报告。", file=sys.stderr)
-            report = render_template_report(findings)
+            report = render_template_report(findings, omit_stats=args.omit_stats)
             mode_note = "模板模式（Ollama 调用失败后回退）"
     else:
-        report = render_template_report(findings)
-        mode_note = "模板模式"
+        report = render_template_report(findings, omit_stats=args.omit_stats)
+        mode_note = "模板模式" + ("（省略统计检验）" if args.omit_stats else "")
 
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
