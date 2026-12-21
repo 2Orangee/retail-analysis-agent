@@ -2,9 +2,9 @@
 
 《大模型原理与技术》2026 年课程项目，选择 **06-Data-Processing（数据处理及统计）** 方向。
 
-最终目标：上传零售交易 CSV 后，自动清洗数据、计算销售指标、生成图表、完成一项简单统计检验；本地小模型作为轻量 Agent 选择并调用预设分析工具，再根据工具返回的真实结果输出 Markdown 分析报告。项目按九周逐步开发，当前已完成前七周的代码和真实网页截图；新增 Agent 的本地模型实测仍待补充。
+项目目标：上传零售交易 CSV 或 Excel 后，自动清洗数据、计算销售指标、生成图表、完成一项简单统计检验；可选本地小模型作为轻量 Agent 选择并调用预设分析工具，再根据真实结果输出 Markdown 分析报告。项目已完成前八周的主要工作，第九周的课程报告草稿和复现记录见 `report/`、`progress/week09.md`。
 
-模型实测状态：第五周保留的 Ollama 报告来自此前协作记录，学生本人尚未在当前笔记本独立复现。当前笔记本没有可用的 Ollama 程序或模型；第七周工具选择流程仅通过自动测试。详见 `progress/week05.md` 和 `progress/week07.md`。
+模型实测状态：第八周已记录本地 Ollama 对比实验，但小模型结果不稳定，默认仍为模板模式。第九周已使用 Conda `LLM` 环境完成全量模板流程复跑。详见 `progress/week08.md` 和 `progress/week09.md`。
 
 ## 已完成内容
 
@@ -27,18 +27,17 @@
 
 ## 安装与运行（Windows PowerShell）
 
-先安装 Python 3.10 或更新版本，并确认终端中的 `python --version` 能正常显示版本号。然后在本项目目录执行：
+先安装 Python 3.10 或更新版本，并确认 `py -3 --version` 能显示版本号。然后在本项目目录执行：
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m src.load_data --input data/sample.csv
-python -m src.clean --input data/sample.csv
-python -m src.analyze --input data/sample.csv
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m src.load_data --input data/sample.csv
+.\.venv\Scripts\python.exe -m src.clean --input data/sample.csv
+.\.venv\Scripts\python.exe -m src.analyze --input data/sample.csv
 ```
 
-如果不使用虚拟环境，也可以先执行 `python -m pip install -r requirements.txt`，再运行最后一条命令。PowerShell 若不允许激活虚拟环境，可直接运行 `.\.venv\Scripts\python.exe -m src.load_data --input data/sample.csv`。
+下文示例的 `python` 表示已激活虚拟环境后的命令；未激活时统一用 `.\.venv\Scripts\python.exe` 替换。若 `py` 报 `No installed Pythons found`，需要先安装 Python。
 
 真实数据下载并放入 `data/raw/` 后，可先读取前 5,000 行，避免第一步耗时过长：
 
@@ -198,7 +197,7 @@ python -m pytest -q
 
 ## 九周路线
 
-第 1 周读取数据 → 第 2 周清洗 → 第 3 周指标 → 第 4 周图表与检验 → 第 5 周本地模型报告及工具选择 → 第 6 周一键流程 → 第 7 周网页 Demo → **第 8 周评估改进** → 第 9 周最终报告。每周任务会在 `progress/` 中留下记录。
+第 1 周读取数据 → 第 2 周清洗 → 第 3 周指标 → 第 4 周图表与检验 → 第 5 周本地模型报告 → 第 6 周一键流程 → 第 7 周网页 Demo 与工具选择 → 第 8 周评估改进 → 第 9 周最终报告。每周任务在 `progress/` 中留有记录。
 
 ## 第七周：网页 Demo 与模型工具选择
 
@@ -227,3 +226,18 @@ Ollama 模式现在先让模型从 `monthly_trend`、`top_products`、`country_s
 - **对比实验**：`src.report` 新增 `--omit-stats`，可生成省略统计检验的实验版报告，用于观察报告信息完整度的变化。
 
 全量数据完整流程实测约 23 秒，权威数字与历史一致。Ollama 模式实测（`modelscope.cn/Qwen/Qwen2.5-3B-Instruct-GGUF:latest`）约 29–36 秒，改进后的 `_fmt` 字段与提示词解决了第一版 AI 报告的金额逗号错位、专有名词翻译、统计段缺项、商品截断四个问题；但也发现 3B 小模型输出语言不稳定、偶发幻觉，模板模式仍是可靠默认路径。详见 `progress/week08.md` 和 `evaluation/results.md`。
+
+## 第九周：最终复现与课程报告
+
+真实数据放入 `data/raw/Online Retail.xlsx` 后，可按以下顺序从头运行。先执行本文“安装与运行”的虚拟环境安装步骤；后续命令使用虚拟环境解释器，不需要激活脚本。也可使用自有 Conda 环境，先按 `requirements.txt` 安装依赖，再把下列命令中的虚拟环境解释器换成该环境的 `python`。
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+.\.venv\Scripts\python.exe -m src.pipeline --input data/sample.csv --output-dir outputs/sample
+.\.venv\Scripts\python.exe -m src.pipeline --input 'data/raw/Online Retail.xlsx' --output-dir outputs/final
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+`outputs/final/` 中的 `manifest.json` 记录读取及保留行数；`report.md` 是本次报告；`figures/` 有三张图；`summaries/` 保存清洗、月度、商品、国家、订单及统计结果。检查这些文件是否来自同次运行，再决定是否更新 `examples/` 的代表性产物。`--limit` 只用于调试，不能用于最终全量结论。网页上传文件后点击“开始分析”，即可查看图表、报告并下载 Markdown。
+
+课程实验报告见 [report/SX2624016-陈恩郅-SX2616038-赖楠-SZ2624028-郭俊-06-Data-Processing.md](report/SX2624016-陈恩郅-SX2616038-赖楠-SZ2624028-郭俊-06-Data-Processing.md)。`examples/demo.png` 是第七周的样例截图，第九周使用 UCI 全量数据补充了 `examples/demo_full.png`、`examples/demo_report.png` 与 `examples/demo_report_download.png`；第九周复跑得到的模板报告与 `examples/example_report.md` 逐字节一致，三张 PNG 图与 `examples/figures/` 的 SHA-256 一致。完整核对记录见 [progress/week09.md](progress/week09.md)。组员信息已列于报告；课程仓库的 PR 另按课程要求办理。
