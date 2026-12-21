@@ -36,15 +36,15 @@ UCI 网页元数据写着“Has Missing Values? No”，但本次使用的 Excel
 
 在 Conda `LLM` 环境执行全量模板流水线后，`outputs/final/manifest.json` 记录读取 **541,909** 行、保留 **392,692** 行；形成 **18,532** 张订单，覆盖 **13** 个日历月份，保留行销售额合计 **£8,887,208.89**。月度 CSV 未提前舍入的合计为 8,887,208.894，报告按英镑两位小数显示。直接从原始 Excel 按相同规则另算一次，得到相同的保留行数、订单数、月份数和销售额。
 
-![全量数据月度销售额](../examples/figures/monthly_sales.png)
+![全量数据月度销售额](https://raw.githubusercontent.com/2Orangee/retail-analysis-agent/main/examples/figures/monthly_sales.png)
 
 月度图对应 `outputs/final/summaries/monthly_sales.csv`。2011-11 为最高月，**£1,156,205.61**；2011-10 为 £1,035,642.45。2011-12 为 £517,190.44，但源数据截至 12 月 9 日，不能把它与完整月份直接比较并断言需求骤降。各月金额逐行与重新从 Excel 分组的结果核对一致。
 
-![全量数据销售额前十商品](../examples/figures/top_products.png)
+![全量数据销售额前十商品](https://raw.githubusercontent.com/2Orangee/retail-analysis-agent/main/examples/figures/top_products.png)
 
 商品图按**销售额**而非销量排序。第一名 `23843 / PAPER CRAFT , LITTLE BIRDIE` 销售额 **£168,469.60**、数量 **80,995**；第二名 `22423 / REGENCY CAKESTAND 3 TIER` 为 £142,264.75。原始描述中的空格和逗号按数据保留。排行含 `POST / POSTAGE` 和 `M / Manual`，因此“前十商品”不全是通常意义的实物商品；图表只能说明当前分组规则下的金额排序。
 
-![全量数据销售额前十国家](../examples/figures/top_countries.png)
+![全量数据销售额前十国家](https://raw.githubusercontent.com/2Orangee/retail-analysis-agent/main/examples/figures/top_countries.png)
 
 国家图中 United Kingdom 为 **£7,285,024.64**，其次 Netherlands 为 £285,446.34、EIRE 为 £265,262.46；图形上英国远高于其他单一国家。这里的 `Country` 是客户所在国，不是发货地或交易发生地；不能由图推断各国市场规模或经营效率。图表由同次 `summaries/` 数据生成，本次生成的三张 PNG 与 `examples/figures/` 对应文件 SHA-256 均一致。
 
@@ -74,9 +74,9 @@ UCI 网页元数据写着“Has Missing Values? No”，但本次使用的 Excel
 
 在仓库根目录运行 `python -m streamlit run app.py`，打开终端显示的网页地址。上传 `data/sample.csv`，选择“固定模板”，点击“开始分析”；页面显示读取 7 行、保留 4 行，并展示图表与 Markdown 报告。向下滚动到报告末尾，可见“下载 Markdown 报告”按钮。该样例中英国仅 1 笔订单，统计检验提示样本不足；全量数据的统计结果以本报告第三节的命令行实测为准。
 
-![Demo 上半屏：上传样例并显示分析结果](../examples/demo_full.png)
+![Demo 上半屏：上传样例并显示分析结果](https://raw.githubusercontent.com/2Orangee/retail-analysis-agent/main/examples/demo_full.png)
 
-![Demo 下半屏：报告结尾和下载按钮](../examples/demo_report_download.png)
+![Demo 下半屏：报告结尾和下载按钮](https://raw.githubusercontent.com/2Orangee/retail-analysis-agent/main/examples/demo_report_download.png)
 
 两图于 2026-12-21 拍摄，为同一演示流程的实际网页截图，展示上传、模式选择、运行结果、报告及下载入口；上传的是人工编写的 `data/sample.csv`，不能用来证明 UCI 全量数据的网页运行结果。截图中的按钮可见，但本次没有执行下载操作，因此不将截图表述为已验证下载文件内容。
 ## 六、复现与核查记录
