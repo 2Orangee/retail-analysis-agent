@@ -240,4 +240,4 @@ Ollama 模式现在先让模型从 `monthly_trend`、`top_products`、`country_s
 
 `outputs/final/` 中的 `manifest.json` 记录读取及保留行数；`report.md` 是本次报告；`figures/` 有三张图；`summaries/` 保存清洗、月度、商品、国家、订单及统计结果。检查这些文件是否来自同次运行，再决定是否更新 `examples/` 的代表性产物。`--limit` 只用于调试，不能用于最终全量结论。网页上传文件后点击“开始分析”，即可查看图表、报告并下载 Markdown。
 
-课程实验报告见 [report/小组-06-Data-Processing.md](report/小组-06-Data-Processing.md)。`examples/demo.png` 是第七周的样例截图，第九周使用 UCI 全量数据补充了 `examples/demo_full.png`、`examples/demo_report.png` 与 `examples/demo_report_download.png`；第九周复跑得到的模板报告与 `examples/example_report.md` 逐字节一致，三张 PNG 图与 `examples/figures/` 的 SHA-256 一致。完整核对记录见 [progress/week09.md](progress/week09.md)。组员信息已列于报告；课程仓库的 PR 另按课程要求办理。
+课程实验报告见 [report/小组-06-Data-Processing.md](report/小组-06-Data-Processing.md)。`examples/demo.png` 是第七周的样例截图，第九周补充了 `examples/demo_full.png` 与 `examples/demo_report_download.png`；第九周复跑得到的模板报告与 `examples/example_report.md` 逐字节一致，三张 PNG 图与 `examples/figures/` 的 SHA-256 一致。完整核对记录见 [progress/week09.md](progress/week09.md)。组员信息已列于报告；课程仓库的 PR 另按课程要求办理。

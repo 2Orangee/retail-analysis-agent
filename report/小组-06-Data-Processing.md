@@ -72,15 +72,13 @@ UCI 网页元数据写着“Has Missing Values? No”，但本次使用的 Excel
 
 ### 网页 Demo 的使用流程与截图
 
-在仓库根目录按 `requirements.txt` 安装依赖，按 `data/README.md` 准备 UCI 数据，运行 `python -m streamlit run app.py`。打开终端显示的网页地址，上传 `Online Retail.xlsx`，选择“固定模板”，点击“开始分析”。页面显示读取、清洗行数及三张图；向下滚动可查看分析报告与“下载 Markdown 报告”按钮。
+在仓库根目录运行 `python -m streamlit run app.py`，打开终端显示的网页地址。上传 `data/sample.csv`，选择“固定模板”，点击“开始分析”；页面显示读取 7 行、保留 4 行，并展示图表与 Markdown 报告。向下滚动到报告末尾，可见“下载 Markdown 报告”按钮。该样例中英国仅 1 笔订单，统计检验提示样本不足；全量数据的统计结果以本报告第三节的命令行实测为准。
 
-![全量数据网页：上传文件、运行结果和月度图](../examples/demo_full.png)
+![Demo 上半屏：上传样例并显示分析结果](../examples/demo_full.png)
 
-![全量数据网页：图表下方的报告与清洗、销售概况](../examples/demo_report.png)
+![Demo 下半屏：报告结尾和下载按钮](../examples/demo_report_download.png)
 
-![全量数据网页：订单检验结论和报告下载入口](../examples/demo_report_download.png)
-
-三图于 2026-12-21 使用同一份 UCI 全量 Excel 在网页中实际运行取得。页面显示读取 541,909 行、保留 392,692 行；报告显示 18,532 个订单、销售总额 £8,887,208.89，以及英国与非英国订单金额检验结果。这些与本报告第三节的命令行结果一致。截图可证明报告与下载入口在页面中可见；本次没有点击下载按钮核验下载文件内容。
+两图于 2026-12-21 拍摄，为同一演示流程的实际网页截图，展示上传、模式选择、运行结果、报告及下载入口；上传的是人工编写的 `data/sample.csv`，不能用来证明 UCI 全量数据的网页运行结果。截图中的按钮可见，但本次没有执行下载操作，因此不将截图表述为已验证下载文件内容。
 ## 六、复现与核查记录
 
 复现者按仓库 `requirements.txt` 安装依赖，按 `data/README.md` 准备原始数据，再在仓库根目录执行：
