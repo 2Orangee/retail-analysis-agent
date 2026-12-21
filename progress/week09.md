@@ -15,9 +15,9 @@
 - `D:\anaconda\envs\LLM\python.exe -m pytest -q -p no:cacheprovider`：20 passed。
 - 全量模板流水线运行成功：读取 541,909 行，保留 392,692 行。`outputs/final/report.md` 与 `examples/example_report.md` 逐字节一致；新生成的三张图与 `examples/figures/` 中对应 PNG 的 SHA-256 均一致。
 - 月度汇总销售额合计 £8,887,208.894（报告按两位小数呈现为 £8,887,208.89）。统计 JSON：英国 16,646 单、中位数 £298.28；非英国 1,886 单、中位数 £424.43；U=11,245,968.5；p=7.250324184481453e-91；秩二列相关 −0.28356749856566577。与历史报告四舍五入后的展示值一致。
-- Streamlit AppTest 载入 `app.py`，页面异常数 0。第九周另用 `data/sample.csv` 实际操作网页，补拍 `examples/demo_full.png` 和 `examples/demo_report_download.png`，分别展示上传结果与报告下载入口。
+- Streamlit AppTest 载入 `app.py`，页面异常数 0。第九周使用 UCI 全量 Excel 实际操作网页，补拍 `examples/demo_full.png`、`examples/demo_report.png` 和 `examples/demo_report_download.png`，分别展示上传结果、报告和统计检验及下载入口。
 
 ## 本人待完成
 
-1. 已补充样例网页截图；如课程要求全量数据的网页截图，还需另行拍摄。
+1. 已补充全量数据网页截图；下载按钮可见，未点击核验下载文件。
 2. 小组成员信息已写入 `report/小组-06-Data-Processing.md`；课程仓库提交所需的最终文件名及 PR 仍需按课程要求办理。
