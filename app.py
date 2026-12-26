@@ -8,10 +8,11 @@ from pathlib import Path
 import streamlit as st
 
 from src.pipeline import run_pipeline
+from src.pdf_report import render_pdf
 
 st.set_page_config(page_title="零售数据 AI 分析助手", layout="wide")
 st.title("零售数据 AI 分析助手")
-st.caption("上传 CSV 或 Excel，生成销售图表、统计检验与 Markdown 报告。")
+st.caption("上传 CSV 或 Excel，生成销售图表、统计检验与 PDF / Markdown 报告。")
 
 uploaded = st.file_uploader("上传零售交易文件", type=["csv", "xlsx"])
 mode_label = st.selectbox("报告方式", ["固定模板", "本地 Ollama 模型"])
@@ -27,7 +28,12 @@ if st.button("开始分析", type="primary", disabled=uploaded is None):
                 result = run_pipeline(source, Path(temporary) / "result", mode=mode, model=model)
                 report = Path(result["report"]).read_text(encoding="utf-8")
                 figures = [(Path(path).name, Path(path).read_bytes()) for path in result["figures"]]
-            st.session_state["retail_result"] = {"manifest": result, "report": report, "figures": figures}
+            pdf, pdf_error = None, None
+            try:
+                pdf = render_pdf(report, figures)
+            except (RuntimeError, ImportError) as exc:
+                pdf_error = str(exc)
+            st.session_state["retail_result"] = {"manifest": result, "report": report, "figures": figures, "pdf": pdf, "pdf_error": pdf_error}
         except (OSError, ValueError, ImportError, UnicodeError) as exc:
             st.error(f"分析失败：{exc}")
             st.stop()
@@ -47,4 +53,8 @@ if "retail_result" in st.session_state:
         st.image(picture, caption=name, use_container_width=True)
     st.subheader("分析报告")
     st.markdown(result["report"])
+    if result.get("pdf"):
+        st.download_button("下载 PDF 报告", result["pdf"], file_name="retail_report.pdf", mime="application/pdf", type="primary")
+    elif result.get("pdf_error"):
+        st.warning(result["pdf_error"])
     st.download_button("下载 Markdown 报告", result["report"], file_name="retail_report.md", mime="text/markdown")

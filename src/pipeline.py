@@ -136,6 +136,7 @@ def main() -> None:
     parser.add_argument("--ollama-url", default="http://localhost:11434", help="Ollama 服务地址")
     parser.add_argument("--top-n", type=int, default=10, help="商品和国家排行数量")
     parser.add_argument("--limit", type=int, default=None, help="调试时只读取前 N 行")
+    parser.add_argument("--pdf", action="store_true", help="同时导出包含图表的 PDF 报告")
     args = parser.parse_args()
 
     try:
@@ -153,6 +154,14 @@ def main() -> None:
 
     print(f"流水线完成：读取 {result['rows_read']:,} 行，清洗后 {result['rows_kept']:,} 行。")
     print(f"报告：{result['report']}")
+    if args.pdf:
+        from .pdf_report import export_pdf
+        pdf_path = Path(args.output_dir) / "report.pdf"
+        try:
+            export_pdf(Path(result["report"]), pdf_path, [Path(path) for path in result["figures"]])
+        except (ImportError, RuntimeError, OSError) as exc:
+            parser.exit(1, f"PDF 导出失败，Markdown 报告已生成：{exc}\n")
+        print(f"PDF 报告：{pdf_path}")
     print(f"图表：{Path(args.output_dir) / 'figures'}")
     print(f"汇总：{result['summaries']}")
     print(f"报告模式：{result['report_mode']}")

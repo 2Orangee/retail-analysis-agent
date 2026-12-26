@@ -1,5 +1,15 @@
 # 零售数据 AI 分析助手
 
+## PDF 导出（可选）
+
+安装 `requirements.txt` 中的依赖。如果电脑没有可用的 Chromium 或 Windows Edge，执行 `python -m playwright install chromium`。网页分析完成后可下载包含图表的 PDF 报告，原有 Markdown 报告仍支持下载。命令行增加 `--pdf`，例如：
+
+```powershell
+python -m src.pipeline --input data/sample.csv --output-dir outputs/sample --pdf
+```
+
+输出目录同时包含 `report.md` 与 `report.pdf`。
+
 《大模型原理与技术》2026 年课程项目，选择 **06-Data-Processing（数据处理及统计）** 方向。
 
 项目目标：上传零售交易 CSV 或 Excel 后，自动清洗数据、计算销售指标、生成图表、完成一项简单统计检验；可选本地小模型作为轻量 Agent 选择并调用预设分析工具，再根据真实结果输出 Markdown 分析报告。项目已完成前八周的主要工作，第九周的课程报告草稿和复现记录见 `report/`、`progress/week09.md`。
